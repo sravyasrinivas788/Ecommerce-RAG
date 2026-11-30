@@ -4,3 +4,4 @@ pypdf
 sentence-transformers
 qdrant-client
 rank-bm25
+redis

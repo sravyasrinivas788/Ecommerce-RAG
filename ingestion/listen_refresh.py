@@ -6,6 +6,7 @@ import psycopg2
 from dotenv import load_dotenv
 
 from ingestion.embed import embed_source, check_collection, delete_point
+from app.cache import bump_cache_version
 
 load_dotenv()
 
@@ -83,6 +84,7 @@ def handle_change(source, op, pk):
         print(f"Deleted {source}:{pk} from Qdrant")
     else:
         fetch_and_embed(source, pk)
+    bump_cache_version()
 
 
 def listen():
