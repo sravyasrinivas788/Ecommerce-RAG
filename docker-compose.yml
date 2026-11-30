@@ -22,6 +22,20 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+  redis:
+    image: redis:latest
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_storage:/data
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    environment:
+      REDIS_HOSTS: local:redis:6379
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redis
 
       
   refresh_listener:
@@ -29,11 +43,14 @@ services:
     environment:
       QDRANT_URL: http://qdrant:6333
       DATABASE_URL: postgresql://Sravya:Sravya@postgres/Ecommerce
+      REDIS_URL: redis://redis:6379
     depends_on:
       qdrant:
         condition: service_started
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_started
     restart: unless-stopped
 
 
@@ -42,4 +59,5 @@ services:
 volumes:
   qdrant_storage:
   postgres_storage:
+  redis_storage:
 
