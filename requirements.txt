@@ -5,3 +5,6 @@ sentence-transformers
 qdrant-client
 rank-bm25
 redis
+langchain-core
+langchain-groq
+langchain-google-genai

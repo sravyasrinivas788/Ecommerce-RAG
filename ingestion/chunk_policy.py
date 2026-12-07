@@ -19,14 +19,19 @@ def chunk_policy_file_from_db(conn, file_id):
 
     parts = re.split(r"===\s*(.+?)\s*===", full_text)
     rows = []
+    doc_titles=iter(["Shipping Policy", "Return & Refund Policy"])
+    current_title=next(doc_titles,None)
+
     for i in range(1, len(parts), 2):
         heading = parts[i].strip()
         body = parts[i + 1].strip()
         if not body:
             continue
+        if heading.upper() == "OVERVIEW" and i != 1:
+            current_title = next(doc_titles, current_title)
         slug = heading.lower().replace(" ", "_")
         doc_id = f"policy:{filename}:{i}:{slug}"
-        rows.append((doc_id, filename, heading, body))
+        rows.append((doc_id, current_title, heading, body))
 
     execute_values(cur, """
         INSERT INTO policies (doc_id, title, section, body)
