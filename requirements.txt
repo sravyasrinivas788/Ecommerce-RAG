@@ -8,3 +8,12 @@ redis
 langchain-core
 langchain-groq
 langchain-google-genai
+fastapi
+uvicorn
+pyjwt
+passlib[bcrypt]
+slowapi
+python-multipart
+langgraph
+langgraph-checkpoint-postgres
+psycopg[binary]

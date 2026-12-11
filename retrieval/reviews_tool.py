@@ -23,7 +23,7 @@ def get_reviews_by_item_id(item_id,top_k=10):
     conn.close()
     return[
         {
-            "rating":rating,
+            "rating":float(rating),
             "title":title,
             "review_text":review_text,
             "verified_purchase":verified_purchase
