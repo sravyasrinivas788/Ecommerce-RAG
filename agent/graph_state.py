@@ -5,6 +5,7 @@ class RouterState(TypedDict, total=False):
     session_id: str
     raw_message: str
     sanitized_message: str
+    contextual_query: str
     query_embedding: str
     intent: str
     tool_hops: str
@@ -19,3 +20,4 @@ class RouterState(TypedDict, total=False):
     rejection_reason: Optional[str]
     skip_generation: Optional[bool]
     validated: Optional[bool]
+    debug_retrieved_ids: Optional[list]

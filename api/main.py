@@ -108,7 +108,7 @@ def chat(request: Request, req: ChatRequest, customer_unique_id: str = Depends(g
     if req.session_id:
         session = get_session(req.session_id)
         if not session:
-            session = create_session(customer_unique_id)
+            raise HTTPException(status_code=404, detail="Session not found or expired")
         elif session["user_id"] != customer_unique_id:
             raise HTTPException(status_code=403, detail="Not your session")
     else:
@@ -128,15 +128,45 @@ def chat(request: Request, req: ChatRequest, customer_unique_id: str = Depends(g
                 "skip_generation": False,
                 "escalated": False,
                 "validated": False,
+                "ticket_id": None,
+                "tool_hops": 0,
+                "debug_retrieved_ids": None,
             },
             config=config,
         )
 
     if "__interrupt__" in result:
         question = result["__interrupt__"][0].value["question"]
-        return {"session_id": session_id, "needs_clarification": True, "question": question}
+        return {
+            "session_id": session_id,
+            "needs_clarification": True,
+            "question": question,
+            "debug": {
+                "sanitized_message": result.get("sanitized_message"),
+                "contextual_query": result.get("contextual_query"),
+                "cache_hit": result.get("cache_hit"),
+                "retrieved_ids": result.get("debug_retrieved_ids"),
+            },
+        }
 
     if result.get("rejected"):
-        raise HTTPException(status_code=400, detail="This message couldn't be processed.")
+        return {
+            "session_id": session_id,
+            "needs_clarification": False,
+            "answer": "This message cannot be answered.",
+            "debug": {"rejection_reason": result.get("rejection_reason")},
+        }
 
-    return {"session_id": session_id, "needs_clarification": False, "answer": result["final_answer"]}
+    return {
+        "session_id": session_id,
+        "needs_clarification": False,
+        "answer": result["final_answer"],
+        "debug": {
+            "sanitized_message": result.get("sanitized_message"),
+            "contextual_query": result.get("contextual_query"),
+            "cache_hit": result.get("cache_hit"),
+            "retrieved_ids": result.get("debug_retrieved_ids"),
+            "escalated": result.get("escalated"),
+            "ticket_id": result.get("ticket_id"),
+        },
+    }
